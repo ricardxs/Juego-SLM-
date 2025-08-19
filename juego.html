@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SLM Quiz: Desafío de Preguntas</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap');
+
+        :root {
+            --primary-color: #6a0dad;
+            --secondary-color: #9b59b6;
+            --background-color: #f0f4f8;
+            --card-color: #ffffff;
+            --text-color: #333333;
+            --correct-color: #27ae60;
+            --wrong-color: #c0392b;
+            --shadow-light: rgba(0, 0, 0, 0.1);
+            --shadow-dark: rgba(0, 0, 0, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--background-color), #dcdde1);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+            text-align: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: var(--card-color);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px var(--shadow-dark);
+            transition: transform 0.3s ease-in-out;
+            border: 2px solid var(--secondary-color);
+        }
+
+        .header {
+            margin-bottom: 20px;
+            font-size: 2em;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-shadow: 1px 1px 2px var(--shadow-light);
+        }
+
+        .main-menu, .game-screen, .end-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .main-menu.active, .game-screen.active, .end-screen.active {
+            display: flex;
+        }
+
+        input[type="text"] {
+            padding: 12px;
+            border: 2px solid var(--secondary-color);
+            border-radius: 12px;
+            font-size: 1em;
+            width: 80%;
+            margin-bottom: 15px;
+            transition: all 0.3s ease;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 8px rgba(106, 13, 173, 0.4);
+        }
+
+        button {
+            background: var(--primary-color);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1em;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px var(--shadow-light);
+            margin-top: 15px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px var(--shadow-dark);
+        }
+        
+        button:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 6px var(--shadow-light);
+        }
+
+        #scoreboard {
+            display: flex;
+            justify-content: space-around;
+            width: 100%;
+            margin-bottom: 25px;
+            padding: 10px;
+            background-color: var(--background-color);
+            border-radius: 15px;
+            border: 1px solid #ddd;
+        }
+
+        .player-score {
+            font-size: 1.2em;
+            font-weight: 700;
+            text-align: center;
+            flex: 1;
+            padding: 5px;
+        }
+
+        .player-score:first-child {
+            border-right: 1px solid #ccc;
+        }
+        
+        #turn-indicator {
+            font-size: 1.2em;
+            margin-bottom: 20px;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-shadow: 1px 1px 2px var(--shadow-light);
+        }
+
+        #question-display {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            min-height: 80px;
+            font-weight: bold;
+            line-height: 1.4;
+        }
+
+        .options-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .option-button {
+            padding: 15px;
+            font-size: 1em;
+            font-weight: 700;
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 6px var(--shadow-light);
+        }
+
+        .option-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 8px var(--shadow-dark);
+        }
+
+        .option-button:disabled {
+            background-color: #bdc3c7;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .true-false-options {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .input-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        #completion-input {
+            width: 80%;
+            padding: 12px;
+            border: 2px solid var(--secondary-color);
+            border-radius: 12px;
+            font-size: 1em;
+            margin-bottom: 15px;
+        }
+
+        .match-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .match-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background-color: #ecf0f1;
+            border-radius: 12px;
+            font-weight: 600;
+        }
+
+        .match-item select {
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        #next-button, #check-match-button {
+            margin-top: 25px;
+            width: 60%;
+            font-size: 1.2em;
+        }
+
+        .message-box {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: var(--card-color);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
+            z-index: 1000;
+            text-align: center;
+            font-size: 1.2em;
+            font-weight: bold;
+            display: none;
+            border: 2px solid;
+            width: 80%;
+            max-width: 400px;
+        }
+
+        .correct {
+            color: var(--correct-color);
+            border-color: var(--correct-color);
+        }
+
+        .wrong {
+            color: var(--wrong-color);
+            border-color: var(--wrong-color);
+        }
+
+        #winner-message {
+            font-size: 1.8em;
+            font-weight: 700;
+            color: var(--primary-color);
+            text-shadow: 1px 1px 2px var(--shadow-light);
+            margin-bottom: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header">SLM Quiz: Desafío de Preguntas</div>
+    
+    <!-- Pantalla de Menú Principal -->
+    <div id="mainMenu" class="main-menu active">
+        <h2>Ingresa los nombres de los jugadores</h2>
+        <input type="text" id="player1Name" placeholder="Nombre del Jugador 1" />
+        <input type="text" id="player2Name" placeholder="Nombre del Jugador 2" />
+        <button id="startGameButton">Comenzar Juego</button>
+    </div>
+
+    <!-- Pantalla de Juego -->
+    <div id="gameScreen" class="game-screen">
+        <div id="scoreboard">
+            <div id="player1Score" class="player-score"></div>
+            <div id="player2Score" class="player-score"></div>
+        </div>
+        <div id="turn-indicator"></div>
+        <p id="question-display"></p>
+        <div id="question-area"></div>
+        <button id="nextButton" style="display: none;">Siguiente Pregunta</button>
+    </div>
+
+    <!-- Pantalla Final -->
+    <div id="endScreen" class="end-screen">
+        <div id="winner-message"></div>
+        <div id="final-scores"></div>
+        <button id="playAgainButton">Jugar de Nuevo</button>
+    </div>
+
+    <!-- Caja de Mensaje -->
+    <div id="messageBox" class="message-box">
+        <span id="messageText"></span>
+    </div>
+
+</div>
+
+<script>
+    // --- LÓGICA DEL JUEGO ---
+
+    // Variables de estado del juego
+    let players = [];
+    let currentPlayerIndex = 0;
+    let currentQuestionIndex = 0;
+    let questions = [];
+    const NUM_QUESTIONS_PER_PLAYER = 10;
+    let questionsPlayed = 0;
+
+    // Elementos del DOM
+    const mainMenu = document.getElementById('mainMenu');
+    const gameScreen = document.getElementById('gameScreen');
+    const endScreen = document.getElementById('endScreen');
+    const startGameButton = document.getElementById('startGameButton');
+    const player1NameInput = document.getElementById('player1Name');
+    const player2NameInput = document.getElementById('player2Name');
+    const player1ScoreDisplay = document.getElementById('player1Score');
+    const player2ScoreDisplay = document.getElementById('player2Score');
+    const turnIndicator = document.getElementById('turn-indicator');
+    const questionDisplay = document.getElementById('question-display');
+    const questionArea = document.getElementById('question-area');
+    const nextButton = document.getElementById('nextButton');
+    const playAgainButton = document.getElementById('playAgainButton');
+    const messageBox = document.getElementById('messageBox');
+    const messageText = document.getElementById('messageText');
+
+    // Datos del juego
+    const quizData = {
+        trueFalse: [
+            { q: "Un modelo SLM es más grande que un modelo LLM.", a: false },
+            { q: "Los SLM son tan grandes que solo pueden funcionar en computadoras muy potentes.", a: false },
+            { q: "Los SLM son útiles para aplicaciones en teléfonos móviles sin necesidad de internet.", a: true },
+            { q: "Un asistente de voz que funciona en un dispositivo pequeño usa un modelo SLM.", a: true },
+            { q: "Los modelos SLM se usan para resolver problemas muy complejos de matemáticas y física.", a: false }
+        ],
+        matching: [
+            {
+                q: "Empareja cada concepto con su descripción.",
+                pairs: [
+                    { term: "SLM", match: "c" },
+                    { term: "LLM", match: "b" },
+                    { term: "Inteligencia Artificial (IA)", match: "a" },
+                    { term: "Asistente Virtual", match: "d" },
+                    { term: "Dispositivo Móvil", match: "e" }
+                ],
+                options: [
+                    { id: "a", text: "Un tipo de programa que imita el pensamiento humano." },
+                    { id: "b", text: "Un modelo de lenguaje muy grande que requiere mucha energía." },
+                    { id: "c", text: "Un modelo de lenguaje pequeño y rápido, ideal para dispositivos portátiles." },
+                    { id: "d", text: "Un programa que ayuda a los usuarios a realizar tareas, como Siri o Google Assistant." },
+                    { id: "e", text: "Un teléfono o tableta donde un SLM puede funcionar sin conexión." }
+                ]
+            }
+        ],
+        multipleChoice: [
+            {
+                q: "¿Cuál es una de las principales ventajas de usar un modelo SLM?",
+                a: "b",
+                options: [
+                    { id: "a", text: "Son muy lentos." },
+                    { id: "b", text: "Pueden funcionar en dispositivos pequeños." },
+                    { id: "c", text: "Necesitan internet de alta velocidad para funcionar." },
+                    { id: "d", text: "Solo pueden ser usados por expertos en computación." }
+                ]
+            },
+            {
+                q: "¿Qué significa la 'S' en SLM?",
+                a: "c",
+                options: [
+                    { id: "a", text: "Súper." },
+                    { id: "b", text: "Inteligente (Smart)." },
+                    { id: "c", text: "Pequeño (Small)." },
+                    { id: "d", text: "Rápido (Swift)." }
+                ]
+            },
+            {
+                q: "¿Qué tipo de dispositivo podría usar un modelo SLM para funcionar sin conexión a internet?",
+                a: "d",
+                options: [
+                    { id: "a", text: "Un gran servidor." },
+                    { id: "b", text: "Una supercomputadora." },
+                    { id: "c", text: "Una consola de videojuegos." },
+                    { id: "d", text: "Un teléfono inteligente o una tablet." }
+                ]
+            },
+            {
+                q: "Un ejemplo de lo que un SLM puede hacer en tu dispositivo es:",
+                a: "b",
+                options: [
+                    { id: "a", text: "Predecir el clima de la próxima semana." },
+                    { id: "b", text: "Predecir la siguiente palabra que vas a escribir." },
+                    { id: "c", text: "Jugar videojuegos complejos." },
+                    { id: "d", text: "Crear una película de animación." }
+                ]
+            },
+            {
+                q: "¿Por qué los SLM consumen menos energía que los LLM?",
+                a: "b",
+                options: [
+                    { id: "a", text: "Porque son más lentos." },
+                    { id: "b", text: "Porque son más compactos." },
+                    { id: "c", text: "Porque necesitan más servidores." },
+                    { id: "d", text: "Porque solo funcionan de noche." }
+                ]
+            }
+        ],
+        completion: [
+            { q: "Los modelos de lenguaje pequeños se llaman SLM, que significa Small Language Model, en español Modelo de Lenguaje ", a: "Pequeño" },
+            { q: "A diferencia de los LLM, los SLM son más rápidos y consumen menos ", a: "energía" },
+            { q: "Una de las aplicaciones de los SLM es el de opiniones en redes sociales.", a: "análisis" },
+            { q: "Los SLM son útiles para la traducción automática en dispositivos que no están conectados a ", a: "internet" },
+            { q: "Un modelo SLM puede ayudar a un _________ virtual a dar recomendaciones personalizadas a los usuarios.", a: "asistente" }
+        ]
+    };
+
+    // Función para mezclar preguntas de forma aleatoria
+    function shuffle(array) {
+        for (let i = array.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [array[i], array[j]] = [array[j], array[i]];
+        }
+        return array;
+    }
+
+    // Función para inicializar el juego
+    function initializeGame() {
+        players = [
+            { name: player1NameInput.value || 'Jugador 1', score: 0 },
+            { name: player2NameInput.value || 'Jugador 2', score: 0 }
+        ];
+        currentPlayerIndex = 0;
+        questionsPlayed = 0;
+
+        // Combinar y mezclar todas las preguntas
+        questions = shuffle([
+            ...quizData.trueFalse.map(q => ({ type: 'trueFalse', data: q })),
+            ...quizData.matching.map(q => ({ type: 'matching', data: q })),
+            ...quizData.multipleChoice.map(q => ({ type: 'multipleChoice', data: q })),
+            ...quizData.completion.map(q => ({ type: 'completion', data: q }))
+        ]);
+        currentQuestionIndex = 0;
+        
+        mainMenu.classList.remove('active');
+        gameScreen.classList.add('active');
+        updateScoreboard();
+        loadQuestion();
+    }
+
+    // Función para actualizar el marcador
+    function updateScoreboard() {
+        player1ScoreDisplay.textContent = `${players[0].name}: ${players[0].score}`;
+        player2ScoreDisplay.textContent = `${players[1].name}: ${players[1].score}`;
+    }
+
+    // Función para mostrar la caja de mensaje
+    function showMessage(text, isCorrect) {
+        messageText.textContent = text;
+        messageBox.className = 'message-box'; // Reset classes
+        if (isCorrect) {
+            messageBox.classList.add('correct');
+        } else {
+            messageBox.classList.add('wrong');
+        }
+        messageBox.style.display = 'block';
+
+        setTimeout(() => {
+            messageBox.style.display = 'none';
+        }, 1500);
+    }
+
+    // Función para cargar la siguiente pregunta
+    function loadQuestion() {
+        if (questionsPlayed >= NUM_QUESTIONS_PER_PLAYER) {
+            endGame();
+            return;
+        }
+
+        const question = questions[currentQuestionIndex];
+        turnIndicator.textContent = `Turno de ${players[currentPlayerIndex].name}`;
+        questionDisplay.textContent = question.data.q;
+        questionArea.innerHTML = '';
+        nextButton.style.display = 'none';
+
+        switch (question.type) {
+            case 'trueFalse':
+                createTrueFalseButtons(question.data);
+                break;
+            case 'matching':
+                createMatchingForm(question.data);
+                break;
+            case 'multipleChoice':
+                createMultipleChoiceButtons(question.data);
+                break;
+            case 'completion':
+                createCompletionInput(question.data);
+                break;
+        }
+    }
+
+    // Función para crear botones de Verdadero/Falso
+    function createTrueFalseButtons(data) {
+        const buttonContainer = document.createElement('div');
+        buttonContainer.className = 'true-false-options';
+
+        const trueButton = document.createElement('button');
+        trueButton.textContent = 'Verdadero';
+        trueButton.className = 'option-button';
+        trueButton.onclick = () => checkAnswer(true, data.a);
+
+        const falseButton = document.createElement('button');
+        falseButton.textContent = 'Falso';
+        falseButton.className = 'option-button';
+        falseButton.onclick = () => checkAnswer(false, data.a);
+        
+        buttonContainer.appendChild(trueButton);
+        buttonContainer.appendChild(falseButton);
+        questionArea.appendChild(buttonContainer);
+    }
+
+    // Función para crear el formulario de emparejamiento
+    function createMatchingForm(data) {
+        const container = document.createElement('div');
+        container.className = 'match-list';
+
+        const termsContainer = document.createElement('div');
+        termsContainer.className = 'match-terms';
+        data.pairs.forEach(pair => {
+            const div = document.createElement('div');
+            div.className = 'match-item';
+            div.textContent = pair.term;
+            div.dataset.correctMatch = pair.match;
+
+            const select = document.createElement('select');
+            const placeholder = document.createElement('option');
+            placeholder.value = "";
+            placeholder.textContent = "Selecciona...";
+            select.appendChild(placeholder);
+            shuffle(data.options).forEach(opt => {
+                const option = document.createElement('option');
+                option.value = opt.id;
+                option.textContent = `${opt.id}. ${opt.text}`;
+                select.appendChild(option);
+            });
+            div.appendChild(select);
+            termsContainer.appendChild(div);
+        });
+        container.appendChild(termsContainer);
+
+        const checkButton = document.createElement('button');
+        checkButton.textContent = 'Verificar';
+        checkButton.id = 'check-match-button';
+        checkButton.onclick = () => {
+            const selections = Array.from(termsContainer.querySelectorAll('select')).map(select => select.value);
+            const isCorrect = data.pairs.every((pair, index) => {
+                return termsContainer.children[index].querySelector('select').value === pair.match;
+            });
+            handleAnswer(isCorrect);
+            disableQuestionButtons();
+        };
+
+        questionArea.appendChild(container);
+        questionArea.appendChild(checkButton);
+    }
+
+    // Función para crear botones de opción múltiple
+    function createMultipleChoiceButtons(data) {
+        const buttonContainer = document.createElement('div');
+        buttonContainer.className = 'options-container';
+
+        data.options.forEach(option => {
+            const button = document.createElement('button');
+            button.className = 'option-button';
+            button.textContent = `${option.id.toUpperCase()}. ${option.text}`;
+            button.onclick = () => checkAnswer(option.id, data.a);
+            buttonContainer.appendChild(button);
+        });
+        questionArea.appendChild(buttonContainer);
+    }
+
+    // Función para crear el campo de entrada de completar
+    function createCompletionInput(data) {
+        const inputContainer = document.createElement('div');
+        inputContainer.className = 'input-container';
+
+        const input = document.createElement('input');
+        input.type = 'text';
+        input.id = 'completion-input';
+        input.placeholder = 'Escribe tu respuesta aquí';
+        input.onkeydown = (event) => {
+            if (event.key === 'Enter') {
+                checkCompletionAnswer(data);
+            }
+        };
+
+        const checkButton = document.createElement('button');
+        checkButton.textContent = 'Verificar';
+        checkButton.onclick = () => checkCompletionAnswer(data);
+
+        inputContainer.appendChild(input);
+        inputContainer.appendChild(checkButton);
+        questionArea.appendChild(inputContainer);
+    }
+    
+    // Función para verificar la respuesta de Verdadero/Falso y Opción Múltiple
+    function checkAnswer(userAnswer, correctAnswer) {
+        const isCorrect = userAnswer === correctAnswer;
+        handleAnswer(isCorrect);
+        disableQuestionButtons();
+    }
+
+    // Función para verificar la respuesta de Completar
+    function checkCompletionAnswer(data) {
+        const input = document.getElementById('completion-input');
+        const userAnswer = input.value.trim().toLowerCase();
+        const correctAnswer = data.a.trim().toLowerCase();
+        
+        const isCorrect = userAnswer === correctAnswer;
+        handleAnswer(isCorrect);
+        disableQuestionButtons();
+    }
+
+    // Manejar la respuesta del jugador
+    function handleAnswer(isCorrect) {
+        if (isCorrect) {
+            players[currentPlayerIndex].score += 1;
+            showMessage('¡Correcto!', true);
+        } else {
+            showMessage('Incorrecto', false);
+        }
+        updateScoreboard();
+        nextButton.style.display = 'block';
+    }
+    
+    // Deshabilitar todos los botones de respuesta después de responder
+    function disableQuestionButtons() {
+        const buttons = questionArea.querySelectorAll('button, select, input');
+        buttons.forEach(button => {
+            if (button.id !== 'nextButton' && button.id !== 'playAgainButton') {
+                button.disabled = true;
+            }
+        });
+    }
+
+    // Función para pasar al siguiente jugador o pregunta
+    function nextTurn() {
+        currentPlayerIndex = (currentPlayerIndex + 1) % 2;
+        questionsPlayed++;
+        currentQuestionIndex++;
+        loadQuestion();
+    }
+
+    // Función para terminar el juego
+    function endGame() {
+        gameScreen.classList.remove('active');
+        endScreen.classList.add('active');
+
+        const winnerMessage = document.getElementById('winner-message');
+        const finalScores = document.getElementById('final-scores');
+        
+        let message = '';
+        if (players[0].score > players[1].score) {
+            message = `¡${players[0].name} ha ganado! 🎉`;
+        } else if (players[1].score > players[0].score) {
+            message = `¡${players[1].name} ha ganado! 🎉`;
+        } else {
+            message = "¡Es un empate! 🤝";
+        }
+        winnerMessage.textContent = message;
+        finalScores.innerHTML = `
+            <p>${players[0].name}: ${players[0].score} puntos</p>
+            <p>${players[1].name}: ${players[1].score} puntos</p>
+        `;
+    }
+
+    // --- EVENT LISTENERS ---
+
+    // Botón para iniciar el juego
+    startGameButton.addEventListener('click', () => {
+        if (player1NameInput.value.trim() === '' || player2NameInput.value.trim() === '') {
+            showMessage('Por favor, ingresa los nombres de ambos jugadores.', false);
+            return;
+        }
+        initializeGame();
+    });
+
+    // Botón para la siguiente pregunta
+    nextButton.addEventListener('click', nextTurn);
+
+    // Botón para jugar de nuevo
+    playAgainButton.addEventListener('click', () => {
+        endScreen.classList.remove('active');
+        mainMenu.classList.add('active');
+        player1NameInput.value = '';
+        player2NameInput.value = '';
+    });
+</script>
+
+</body>
+</html>
